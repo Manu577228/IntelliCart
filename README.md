@@ -4,6 +4,10 @@
 
 IntelliCart is a household commerce application by [Manu Bharadwaj](https://github.com/Manu577228). It answers what to cook, what ingredients to buy, and how much the trip will cost. A signed-in workspace persists household stock, meal plans and shared expenses. A separate browser demo combines sample pantry stock, dated recipes, integer-paise pricing and approval-based simulated checkout. The optional localhost integration reads Swiggy Food, Instamart, Dineout and Scenes.
 
+## Project video
+
+https://github.com/user-attachments/assets/5346bac1-8d8b-4bc6-b5af-dde44d665fd6
+
 ## Run locally
 
 ### Docker Desktop or Docker Engine with Compose
