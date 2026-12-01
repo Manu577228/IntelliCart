@@ -12,7 +12,15 @@ An independent household commerce platform created by [Manu Bharadwaj](https://g
 
 > **Integration status — 2 December 2026:** The developer reports that the Swiggy Builders Club application has been submitted. Hosted Swiggy authorization and production integration remain pending. The public deployment is a synthetic demo. Persistent account functionality and email configuration have been exercised separately in staging; successful end-to-end email delivery has not been independently established. IntelliCart is an independent project, not an official Swiggy product or endorsement.
 
-## Project video
+## Project videos
+
+### Latest product demonstration
+
+[▶ Watch the IntelliCart product demo (Google Drive)](https://drive.google.com/file/d/1V6xIGoL_klD2oZr4cZCIxQXRrD5BSTob/view?usp=drivesdk)
+
+A short narrated walkthrough with subtitles covering pantry intelligence, meal planning, grocery pack optimization, cart review and simulated checkout. Hosted Swiggy authorization and production integration remain pending.
+
+### Nova — general project introduction
 
 https://github.com/user-attachments/assets/5346bac1-8d8b-4bc6-b5af-dde44d665fd6
 
