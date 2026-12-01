@@ -24,6 +24,9 @@ class AccountEmailSettings {
     private final boolean startTls;
     private final String username;
     private final String password;
+    @Value("${INTELLICART_EMAIL_PROVIDER:smtp}") private String provider = "smtp";
+    @Value("${RESEND_API_KEY:}") private String resendKey = "";
+
 
     AccountEmailSettings(
         @Value("${INTELLICART_EMAIL_ENABLED:false}") boolean deliveryEnabled,
@@ -52,6 +55,21 @@ class AccountEmailSettings {
             validateSmtp();
         }
     }
+
+    @jakarta.annotation.PostConstruct
+    void validateProvider() {
+        if (!deliveryEnabled) return;
+        if ("resend".equals(provider)) {
+            if (resendKey.isBlank() || !"https".equalsIgnoreCase(origin.getScheme())) {
+                throw new IllegalStateException("Resend requires an API key and HTTPS account origin.");
+            }
+        } else if (!"smtp".equals(provider)) {
+            throw new IllegalStateException("Unknown account email provider.");
+        }
+    }
+
+    boolean resend() { return "resend".equals(provider); }
+    String resendKey() { return resendKey; }
 
     private static URI readOrigin(String raw) {
         try {
