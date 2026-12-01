@@ -275,6 +275,45 @@ class SwiggyContractTest {
     }
 
     @Test
+    void hostedOriginRequiresPersistentAccountsAndRejectsOtherOrigins() {
+        assertThatThrownBy(() -> new SwiggyController(MAPPER, true, "https://intellicart-rho.vercel.app"))
+                .isInstanceOf(IllegalStateException.class);
+        for (String origin : List.of("https://outside.example", "https://intellicart-rho.vercel.app/",
+                "https://intellicart-rho.vercel.app:443", "https://intellicart-rho.vercel.app?x=1",
+                "https://user@intellicart-rho.vercel.app")) {
+            assertThatThrownBy(() -> new SwiggyController(MAPPER, true, origin))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+        var disabled = new SwiggyController(MAPPER, false, "https://intellicart-rho.vercel.app");
+        assertThat(disabled.status(new MockHttpServletRequest()).enabled()).isFalse();
+    }
+
+    @Test
+    void hostedRoutesRequireVerifiedAccountAndExactBrowserOrigin() {
+        var guard = org.mockito.Mockito.mock(com.intellicart.identity.AccountSessionGuard.class);
+        @SuppressWarnings("unchecked")
+        org.springframework.beans.factory.ObjectProvider<com.intellicart.identity.AccountSessionGuard> provider =
+                org.mockito.Mockito.mock(org.springframework.beans.factory.ObjectProvider.class);
+        org.mockito.Mockito.when(provider.getIfAvailable()).thenReturn(guard);
+        var hosted = new SwiggyController(MAPPER, true, "https://intellicart-rho.vercel.app", provider);
+        var request = new MockHttpServletRequest();
+        request.setRemoteAddr("192.0.2.1");
+        request.setServerName("intellicart-api.onrender.com");
+        var session = request.getSession(true);
+        assertThat(hosted.status(request).enabled()).isFalse();
+        org.mockito.Mockito.when(guard.permitsHostedProvider(session)).thenReturn(true);
+        assertThat(hosted.status(request).enabled()).isTrue();
+        assertThatThrownBy(() -> hosted.connect(request, null))
+                .isInstanceOfSatisfying(SwiggyFailure.class, error -> assertThat(error.code).isEqualTo("swiggy_origin"));
+        request.addHeader("Origin", "https://intellicart-rho.vercel.app");
+        assertThatThrownBy(() -> hosted.capabilities(request, new SwiggyController.ServerRequest("food")))
+                .isInstanceOfSatisfying(SwiggyFailure.class, error -> assertThat(error.status).isEqualTo(HttpStatus.UNAUTHORIZED));
+        assertThat(hosted.callback(request, "unrequested-code", "unrequested-state", null).getHeaders().getLocation())
+                .isEqualTo(URI.create("/app/integration?swiggy=error"));
+        assertThat(requests).isEmpty();
+    }
+
+    @Test
     void householdCallbackReturnsToAnInternalRouteOnlyWhenOAuthStateMatches() {
         var request = new MockHttpServletRequest();
         request.setServerName("localhost");
