@@ -51,6 +51,11 @@ public class AccountSessionGuard {
         return user;
     }
 
+    public boolean permitsHostedProvider(HttpSession session) {
+        User user = user(session);
+        return user != null && user.emailVerified();
+    }
+
     public boolean permitsOptionalProvider(HttpSession session) {
         if (!AccountSession.attached(session)) {
             return true;
