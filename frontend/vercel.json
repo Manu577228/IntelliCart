@@ -3,15 +3,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://intellicart-api.onrender.com/api/:path*"
+      "destination": "https://intellicart-staging.onrender.com/api/:path*"
     },
     {
       "source": "/health",
-      "destination": "https://intellicart-api.onrender.com/actuator/health"
+      "destination": "https://intellicart-staging.onrender.com/actuator/health"
     },
     {
       "source": "/openapi.json",
-      "destination": "https://intellicart-api.onrender.com/openapi.json"
+      "destination": "https://intellicart-staging.onrender.com/openapi.json"
     },
     {
       "source": "/((?!api/|health$|openapi\\.json$|assets/|images/|fonts/|sw\\.js$|manifest\\.webmanifest$|icon\\.svg$).*)",
