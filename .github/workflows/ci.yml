@@ -1,0 +1,59 @@
+name: Verify IntelliCart
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            e2e/package-lock.json
+      - run: mvn -B -f backend/pom.xml verify
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend test
+      - run: npm --prefix frontend run build
+      - run: npm --prefix e2e ci
+      - run: npm --prefix e2e exec -- playwright install --with-deps chromium
+      - run: npm --prefix e2e test
+      - run: docker compose config --quiet
+      - name: Start PostgreSQL-backed browser stack
+        run: docker compose up --build --wait
+      - name: Verify signed-in workspace
+        run: npm --prefix e2e test household.spec.ts
+        env:
+          INTELLICART_E2E_URL: http://localhost:5173
+          INTELLICART_E2E_PERSISTENT: '1'
+      - name: Stop browser test stack
+        if: always()
+        run: docker compose down
+      - run: npm --prefix frontend audit --audit-level=high
+      - run: npm --prefix e2e audit --audit-level=high
+
+  dependency-review:
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

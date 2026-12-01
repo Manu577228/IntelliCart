@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: intelli-cart-api
+  profiles:
+    default: demo
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: none
+  tomcat:
+    max-swallow-size: 64KB
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        name: INTELLICART_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_SECURE:false}

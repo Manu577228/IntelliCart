@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="310" viewBox="0 0 1280 310" role="img" aria-labelledby="title desc">
+  <title id="title">IntelliCart</title>
+  <desc id="desc">Plan Smarter. Shop Smarter. Spend Smarter.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#28221e"/>
+      <stop offset="1" stop-color="#40251c"/>
+    </linearGradient>
+    <linearGradient id="citrus" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fb9253"/>
+      <stop offset="1" stop-color="#eb5d24"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="310" rx="27" fill="url(#bg)"/>
+  <path d="M918-28C1035 6 1053 87 1007 139S990 285 1140 326M1061-28c117 34 135 115 89 167s-17 146 133 187" fill="none" stroke="#ffe4d4" stroke-opacity=".14" stroke-width="1.5"/>
+  <circle cx="1107" cy="145" r="145" fill="none" stroke="#ff9e68" stroke-opacity=".36" stroke-dasharray="3 10"/>
+  <circle cx="1107" cy="145" r="115" fill="url(#citrus)"/>
+  <circle cx="1107" cy="145" r="82" fill="none" stroke="#fff1e2" stroke-opacity=".36"/>
+  <path d="M1057 114h13l10 51h55l12-37h-72m26 55a5 5 0 1 0 0 .1m25-.1a5 5 0 1 0 0 .1" fill="none" stroke="#2f241d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="74" y="77" fill="#ffc9a9" font-size="15" font-weight="700" letter-spacing="3.5">HOUSEHOLD INTELLIGENCE</text>
+    <text x="69" y="171" fill="#fffbf4" font-size="88" font-weight="700" letter-spacing="-5">Intelli<tspan fill="#ff985b">Cart</tspan></text>
+    <text x="77" y="228" fill="#f4dcd0" font-size="25">Plan Smarter. Shop Smarter. Spend Smarter.</text>
+  </g>
+</svg>

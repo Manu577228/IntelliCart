@@ -1,0 +1,56 @@
+# Swiggy checkout enablement and incident recovery
+
+IntelliCart implements a durable Food and Instamart checkout rehearsal. Its provider transport is a local fixture, independent of the account-authorized Swiggy connector for discovery and current cart reads. Rehearsal produces synthetic receipts and does not contact provider placement or payment services.
+
+## Run the checkout rehearsal
+
+Start the PostgreSQL profile through the [local setup](../../README.md), sign in, select a private household and open the Checkout rehearsal from Integrations. Choose Food or Instamart and a fixture scenario. Prepare the quote, review items, quantities, variants, stores, fees, discount, delivery address, Cash on Delivery and the payable total, then explicitly approve the shown version. Quotes expire after five minutes.
+
+| Scenario | Expected behavior |
+| --- | --- |
+| Successful checkout | One simulated order references the reviewed total. Repeating confirmation with the same operation key returns the stored result. |
+| Price or address changes | A second fixture read detects the changed quote and returns review required before any placement call. An expired quote also returns review required. |
+| Cash unavailable | Quote preparation stops when the provider-shaped payment response lacks an enabled Cash or COD method. |
+| Partial Instamart | The result displays each returned store outcome and leaves the partial state terminal. |
+| Timeout with a receipt | Confirmation stays unknown. A separate read-only history check can resolve the exact durable fixture order. |
+| Timeout without a receipt | History leaves the result unknown. No second placement occurs. |
+
+The request binds the quote ID, version, active household, signed-in member, CSRF and operation key. An actor-scoped uniqueness constraint and a locked state update commit the attempt before the transport receives one placement call. The checkout path does not pass through the discovery gateway’s authentication replay or safe-read retry behavior. If the app stops in the middle of submission, the saved attempt can become unknown after one minute. The fixture commits any simulated provider receipt separately, so a lost response and a crash before placement produce different reconciliation outcomes.
+
+The browser uses `/api/integrations/swiggy/checkout/status`, `/quote`, `/confirm`, `/attempts/{id}` and `/reconcile`. Status reports `livePlacementAvailable: false`. The placement wire has no live implementation or configuration switch. Reconciliation relies on the exact synthetic receipt reference. A missing or uncertain history result never becomes permission to repeat an order. [Testing evidence](../testing/LOCAL_COMPLETION_VERIFICATION.md).
+
+## Live placement precondition
+
+Swiggy documents `place_food_order` and Instamart `checkout` with address and payment selection. Their public input schemas do not include an expected payable total, the reviewed cart identifier or version, or an atomic approval precondition. A final read followed by placement still leaves a window for another client using the same Swiggy account to change the provider cart. PostgreSQL locks and local operation keys protect IntelliCart requests only. The provider also documents that placement has no general idempotency key and that order history can be incomplete. Real placement requires provider support for binding the reviewed snapshot at checkout, or a provider-approved equivalent isolation guarantee, along with approved access, supported payment handling and account-owner review. [Food placement inputs](https://mcp.swiggy.com/builders/docs/reference/food/place_food_order/) · [Instamart checkout inputs](https://mcp.swiggy.com/builders/docs/reference/instamart/checkout/) · [Provider reconciliation rules](https://mcp.swiggy.com/builders/docs/build/ship-to-production/).
+
+Dineout and Scenes remain discovery workflows. Their release candidates need separate review for time-sensitive booking or ticket details, customer consent, free versus paid flows and lost-response recovery. Booking status requires the provider order ID, and a lost placement response may omit it. A FREE Scenes checkout can be repriced by the provider and proceeds only when still free, but provider production access and authorization for real booking are still required. [Dineout booking](https://mcp.swiggy.com/builders/docs/reference/dineout/book_table/) · [Scenes booking](https://mcp.swiggy.com/builders/docs/reference/scenes/place_event_order/).
+
+## Provider transactions
+
+| Service | Authoritative review and selection | Placement and terminal status | Recovery after an ambiguous response |
+| --- | --- | --- | --- |
+| Food | Use `get_food_cart` at the explicitly selected address. Present item names, quantities, variants, fees, taxes, discounts and payable total. Use only the payment options returned for the cart. | `place_food_order` returns a Food order ID. A pending UPI payment transitions only after payment status and confirmation. Read delivery status using its reported polling interval. | Read `get_food_orders` after the provider-recommended delay. History spans delivery addresses, so confirm only an order with reliable proof linking it to the current attempt. |
+| Instamart | `update_cart` replaces the cart with absolute SKU quantities, then `get_cart` provides the address, payable total, unserviceable items and fees. Keep store context for multi-store carts. | `checkout` may return several store orders, success and failure counts, or a pending UPI payment. Use `get_delivery_status` or `track_order` as applicable. | Reconcile every store with `get_orders` using reliable order-to-attempt evidence. A partial placement cannot be replayed. Use a fresh user confirmation for the provider's explicit probable-duplicate path only. |
+| Dineout | Use a selected slot and deal from `get_available_slots`. Bind the exact restaurant, slot, item ID, epoch reservation time and guest count. Paid prebook deals use `create_cart` and the payment selector. | `book_table` places a free reservation or starts UPI for a paid deal. `get_booking_status` takes the order ID returned by the provider. | If the placement response was lost before the order ID arrived, leave the attempt unresolved and direct the user to their Swiggy bookings. |
+| Scenes | Select the venue-specific show and ticket, retain the exact `show_time_unix`, and display the quote returned by `create_event_cart`. | `place_event_order` follows the cart's FREE or UPI mode. A free booking may be processing and needs `get_event_booking_status`. A paid booking follows the UPI status and confirmation flow. | If the placement response was lost before the order ID arrived, leave the attempt unresolved and direct the user to their Swiggy bookings. |
+
+[Food journey](https://mcp.swiggy.com/builders/docs/build/recipes/order-food/) · [Instamart journey](https://mcp.swiggy.com/builders/docs/build/recipes/order-groceries/) · [Dineout journey](https://mcp.swiggy.com/builders/docs/build/recipes/book-a-table/) · [Scenes placement](https://mcp.swiggy.com/builders/docs/reference/scenes/place_event_order/) · [UPI payment](https://mcp.swiggy.com/builders/docs/build/recipes/pay-with-upi/) · [Retry contract](https://mcp.swiggy.com/builders/docs/build/ship-to-production/)
+
+## Additional release safeguards
+
+1. Approve the actual environments and scopes with Swiggy. Complete HTTPS redirect allowlisting, security and incident contact review, privacy and data retention terms, brand review and staged access. Confirm whether Scenes is available under the chosen application path and confirm any contract-specific limits in staging. The hosted account flow must use the provider-approved authorization approach for each end user.
+2. Keep dedicated cart preparation, review and placement handlers behind provider-specific deployment flags. Restrict placement to the account owner with an active connection. Treat assistant messages and third-party content as display data or structured read intent. A model does not receive a placement capability.
+3. Re-fetch the authoritative provider cart after changes and before placement. Bind a short-lived local approval record to user and household, provider context, complete line items, payable amount in integer paise, fulfillment or slot, selected payment method and quote version. Any material discrepancy returns to review. The placement request consumes the approval in one transaction and writes a pending attempt before contacting Swiggy.
+4. Use a database uniqueness constraint to deduplicate the application's own attempt, and a compare-and-set transition to prevent concurrent execution. Swiggy does not accept a general placement idempotency key. A local operation ID cannot establish whether Swiggy processed a network failure. Preserve the uncertain state and reconcile by provider.
+5. Treat `PENDING_PAYMENT` and Scenes `PROCESSING` as intermediate. Accept only payment methods and IDs returned by the selected cart. Rate-limit status polling using the provider's response interval and deadline, stop at terminal states, and verify the provider confirmation before announcing success. Keep payment URLs, credentials, addresses and raw response content out of logs and analytics. Minimize persistent provider fields to those allowed under the applicable agreement.
+
+[Provider go-live checklist](https://mcp.swiggy.com/builders/docs/build/ship-to-production/) · [Direct OAuth](https://mcp.swiggy.com/builders/docs/start/authenticate/) · [Delegated authorization](https://mcp.swiggy.com/builders/docs/start/enterprise/delegated-auth/) · [Data compliance](https://mcp.swiggy.com/builders/docs/operate/data-and-compliance/) · [Access and onboarding](https://mcp.swiggy.com/builders/docs/operate/access/)
+
+## Release, rollback and support
+
+- Verify changed quotes, duplicate browser actions, network interruption before and after an upstream submission, partially successful carts, expired approval, denied consent, payment failure, expired payment and authorization revocation. Validate with fixtures first, then use only Swiggy-approved staging flows after access. The owner must separately authorize publication and any live transaction testing.
+- Record the tested build, approved redirect origin and servers, limits, client-side success and latency metrics and the incident contact. Apply the provider staging and gradual rollout checklist before accepting real traffic.
+- When placement or confirmation degrades, disable the affected capability flag, keep diagnostic reads available when safe, and stop pending executions before rolling back the service. Preserve unresolved attempt records for reconciliation. Existing orders, reservations and charges remain provider state.
+- For an unresolved attempt, tell the user that confirmation is unavailable and direct them to their Swiggy application. Escalate by timestamp and correlation ID through the approved support contact. Obtain a new provider quote and explicit consent only after the earlier attempt is known not to have executed.
+
+[Go-live and retry guidance](https://mcp.swiggy.com/builders/docs/build/ship-to-production/) · [Swiggy support](https://mcp.swiggy.com/builders/docs/operate/support/)

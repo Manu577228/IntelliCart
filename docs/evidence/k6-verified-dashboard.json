@@ -1,0 +1,162 @@
+{
+    "metrics": {
+        "data_received": {
+            "count": 1002700,
+            "rate": 65207.65063214418
+        },
+        "checks{endpoint:private-dashboard}": {
+            "passes": 301,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "vus": {
+            "value": 0,
+            "min": 0,
+            "max": 0
+        },
+        "http_req_waiting": {
+            "max": 76.703,
+            "avg": 7.271999999999996,
+            "med": 7.452,
+            "p(95)": 10.243549999999999,
+            "p(99)": 13.042039999999998
+        },
+        "http_req_duration": {
+            "med": 7.647,
+            "p(95)": 10.52675,
+            "p(99)": 13.540309999999996,
+            "max": 76.799,
+            "avg": 7.422412903225801
+        },
+        "iterations": {
+            "count": 301,
+            "rate": 19.5746512818145
+        },
+        "http_reqs{endpoint:private-dashboard}": {
+            "count": 301,
+            "rate": 19.5746512818145,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "http_req_connecting": {
+            "avg": 0.009838709677419354,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0.3573799999999999,
+            "max": 0.503
+        },
+        "http_req_sending": {
+            "avg": 0.027174193548387036,
+            "med": 0.027,
+            "p(95)": 0.03854999999999999,
+            "p(99)": 0.07572999999999999,
+            "max": 0.117
+        },
+        "http_req_blocked": {
+            "med": 0.009,
+            "p(95)": 0.01654999999999999,
+            "p(99)": 0.45446,
+            "max": 0.946,
+            "avg": 0.022719354838709644
+        },
+        "data_sent": {
+            "rate": 4453.850971221361,
+            "count": 68487
+        },
+        "iteration_duration": {
+            "p(99)": 12.691167,
+            "max": 15.6265,
+            "avg": 7.527150315614616,
+            "med": 7.929917,
+            "p(95)": 10.792208
+        },
+        "checks": {
+            "passes": 301,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 310,
+            "value": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 7.647,
+            "p(95)": 10.52675,
+            "p(99)": 13.540309999999996,
+            "max": 76.799,
+            "avg": 7.422412903225801
+        },
+        "dropped_iterations": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "http_req_receiving": {
+            "p(99)": 0.38647,
+            "max": 0.652,
+            "avg": 0.12323870967741944,
+            "med": 0.095,
+            "p(95)": 0.2900499999999998
+        },
+        "http_req_duration{endpoint:private-dashboard}": {
+            "avg": 7.265561461794017,
+            "med": 7.658,
+            "p(95)": 10.524,
+            "p(99)": 12.411,
+            "max": 15.397,
+            "thresholds": {
+                "p(95)>=0": false
+            }
+        },
+        "http_req_failed{endpoint:private-dashboard}": {
+            "passes": 0,
+            "fails": 301,
+            "thresholds": {
+                "rate==0": false
+            },
+            "value": 0
+        },
+        "http_reqs": {
+            "count": 310,
+            "rate": 20.15993985834716
+        },
+        "vus_max": {
+            "value": 8,
+            "min": 8,
+            "max": 8
+        }
+    },
+    "setup_data": {
+        "session": "7580FE096436AC0D58C9FD77AA4CA4D7",
+        "household": "6be49f0c-7b10-4839-84e1-c2126444043d"
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "Private dashboard reads the seeded pantry": {
+                    "fails": 0,
+                    "name": "Private dashboard reads the seeded pantry",
+                    "path": "::Private dashboard reads the seeded pantry",
+                    "id": "25996c2b8964ac5fde76570fb2e0d30b",
+                    "passes": 301
+                }
+            }
+    }
+}

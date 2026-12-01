@@ -1,0 +1,6385 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "IntelliCart API",
+    "version": "0.3.0",
+    "description": "Synthetic and signed-in household APIs. Money is in integer INR paise. The separately gated local Swiggy connector is described in the integration research."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Server and optional database readiness",
+        "operationId": "health",
+        "tags": [
+          "Health"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/dashboard": {
+      "get": {
+        "summary": "Open the current demo household session",
+        "operationId": "dashboard",
+        "tags": [
+          "Synthetic household"
+        ],
+        "description": "Bootstraps the browser session and readable XSRF-TOKEN cookie. Send its value as X-XSRF-TOKEN on POSTs.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/pantry": {
+      "get": {
+        "summary": "Read the pantry in expiry order",
+        "operationId": "pantry",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PantryItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a pantry lot",
+        "operationId": "addPantryLot",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PantryItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PantryRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/demo/pantry/{id}/adjust": {
+      "post": {
+        "summary": "Adjust one pantry lot",
+        "operationId": "adjustPantryLot",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PantryItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource missing from this session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockAdjustment"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/demo/plan": {
+      "get": {
+        "summary": "Read the current meal plan",
+        "operationId": "currentPlan",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlan"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Generate a pantry-aware meal plan",
+        "operationId": "planMeals",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealPlanRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/demo/catalog": {
+      "get": {
+        "summary": "Read the synthetic grocery catalog",
+        "operationId": "demoCatalog",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductPack"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/restaurants": {
+      "get": {
+        "summary": "Read the synthetic restaurant catalog",
+        "operationId": "demoRestaurants",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Restaurant"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/optimize": {
+      "post": {
+        "summary": "Price packs or optimize ingredient needs",
+        "operationId": "optimize",
+        "tags": [
+          "Synthetic household"
+        ],
+        "description": "Omit needs and selections to use the current plan. This estimate excludes delivery.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Optimization"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/demo/cart": {
+      "get": {
+        "summary": "Read the current cart",
+        "operationId": "getCart",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/cart/review": {
+      "post": {
+        "summary": "Build an itemized cart for review",
+        "operationId": "reviewCart",
+        "tags": [
+          "Synthetic household"
+        ],
+        "description": "The synthetic delivery fee comes out of the budget before pack selection.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/demo/cart/approve": {
+      "post": {
+        "summary": "Approve the current cart version",
+        "operationId": "approveCart",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Approval"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/demo/cart/simulate": {
+      "post": {
+        "summary": "Simulate confirmation with an idempotency key",
+        "operationId": "simulateCart",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Simulation"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/demo/cart/cancel": {
+      "post": {
+        "summary": "Cancel a pending cart",
+        "operationId": "cancelCart",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/demo/analytics": {
+      "get": {
+        "summary": "Read synthetic household spending",
+        "operationId": "analytics",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analytics"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/notifications": {
+      "get": {
+        "summary": "Read expiration and low-stock notices",
+        "operationId": "notifications",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Notification"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/forecast": {
+      "get": {
+        "summary": "Read seven-day replenishment estimates",
+        "operationId": "forecast",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Forecast"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/assistant": {
+      "post": {
+        "summary": "Interpret a demo household intent",
+        "operationId": "assistantReply",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantReply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/demo/assistant/stream": {
+      "post": {
+        "summary": "Return the final assistant reply as an SSE event",
+        "operationId": "assistantEvents",
+        "tags": [
+          "Synthetic household"
+        ],
+        "description": "The named reply event contains an AssistantReply object as JSON.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/demo/groups/split": {
+      "post": {
+        "summary": "Calculate weighted shares and settlement payments",
+        "operationId": "splitExpense",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Split"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/demo/session/export": {
+      "get": {
+        "summary": "Export the current demo session",
+        "operationId": "exportDemoSession",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Export"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/reset": {
+      "post": {
+        "summary": "Replace the current synthetic state with fresh fixtures",
+        "operationId": "resetDemoSession",
+        "tags": [
+          "Synthetic household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": [],
+            "CsrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/account/session": {
+      "get": {
+        "summary": "Check account and seed CSRF",
+        "operationId": "accountSession",
+        "tags": [
+          "Account"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSession"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/register": {
+      "post": {
+        "summary": "Register account session",
+        "operationId": "accountRegister",
+        "tags": [
+          "Account"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSession"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The CSRF token or actor role was rejected."
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true
+                  },
+                  "displayName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password",
+                  "displayName"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/login": {
+      "post": {
+        "summary": "Login account session",
+        "operationId": "accountLogin",
+        "tags": [
+          "Account"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSession"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The CSRF token or actor role was rejected."
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/logout": {
+      "post": {
+        "summary": "Logout account session",
+        "operationId": "accountLogout",
+        "tags": [
+          "Account"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSession"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The CSRF token or actor role was rejected."
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/account/preferences": {
+      "get": {
+        "summary": "Read my planning preferences",
+        "operationId": "accountPreferences",
+        "tags": [
+          "Account"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Save my planning preferences",
+        "operationId": "saveAccountPreferences",
+        "tags": [
+          "Account"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "403": {
+            "description": "The CSRF token or actor role was rejected."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferences"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/export": {
+      "get": {
+        "summary": "Export account and memberships",
+        "operationId": "exportAccount",
+        "tags": [
+          "Account"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountExport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ]
+      }
+    },
+    "/api/households": {
+      "get": {
+        "summary": "List my households",
+        "operationId": "listHouseholds",
+        "tags": [
+          "Membership"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HouseholdSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create and activate a household",
+        "operationId": "createHousehold",
+        "tags": [
+          "Membership"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "403": {
+            "description": "The CSRF token or actor role was rejected."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/households/{id}/activate": {
+      "post": {
+        "summary": "Activate a household membership",
+        "operationId": "activateHousehold",
+        "tags": [
+          "Membership"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "403": {
+            "description": "The CSRF token or actor role was rejected."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/households/{id}/members": {
+      "get": {
+        "summary": "List visible members",
+        "operationId": "householdMembers",
+        "tags": [
+          "Membership"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HouseholdMember"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/households/{id}/invitations": {
+      "post": {
+        "summary": "Create a one-time invitation",
+        "operationId": "inviteHouseholdMember",
+        "tags": [
+          "Membership"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "email": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token",
+                    "expiresAt",
+                    "email"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "403": {
+            "description": "The CSRF token or actor role was rejected."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/households/invitations/accept": {
+      "post": {
+        "summary": "Redeem an invitation",
+        "operationId": "acceptHouseholdInvite",
+        "tags": [
+          "Membership"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "403": {
+            "description": "The CSRF token or actor role was rejected."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/household/dashboard": {
+      "get": {
+        "summary": "Open the current demo household session",
+        "operationId": "householdDashboard",
+        "tags": [
+          "Private household"
+        ],
+        "description": "Requires the signed-in account’s active household header.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      }
+    },
+    "/api/household/pantry": {
+      "get": {
+        "summary": "Read the pantry in expiry order",
+        "operationId": "householdPantry",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PantryItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      },
+      "post": {
+        "summary": "Add a pantry lot",
+        "operationId": "householdAddPantryLot",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PantryItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PantryRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/pantry/{id}/adjust": {
+      "post": {
+        "summary": "Adjust one pantry lot",
+        "operationId": "householdAdjustPantryLot",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PantryItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource missing from this session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockAdjustment"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/plan": {
+      "get": {
+        "summary": "Read the current meal plan",
+        "operationId": "householdCurrentPlan",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          },
+          "204": {
+            "description": "This household has no saved plan."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      },
+      "post": {
+        "summary": "Generate a pantry-aware meal plan",
+        "operationId": "householdPlanMeals",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealPlanRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/catalog": {
+      "get": {
+        "summary": "Read the synthetic grocery catalog",
+        "operationId": "householdDemoCatalog",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductPack"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      }
+    },
+    "/api/household/restaurants": {
+      "get": {
+        "summary": "Read the synthetic restaurant catalog",
+        "operationId": "householdDemoRestaurants",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Restaurant"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      }
+    },
+    "/api/household/optimize": {
+      "post": {
+        "summary": "Price packs or optimize ingredient needs",
+        "operationId": "householdOptimize",
+        "tags": [
+          "Private household"
+        ],
+        "description": "Omit needs and selections to use the current plan. This estimate excludes delivery.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Optimization"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/cart": {
+      "get": {
+        "summary": "Read the current cart",
+        "operationId": "householdGetCart",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      }
+    },
+    "/api/household/cart/review": {
+      "post": {
+        "summary": "Build an itemized cart for review",
+        "operationId": "householdReviewCart",
+        "tags": [
+          "Private household"
+        ],
+        "description": "The synthetic delivery fee comes out of the budget before pack selection.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/cart/approve": {
+      "post": {
+        "summary": "Approve the current cart version",
+        "operationId": "householdApproveCart",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Approval"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/cart/simulate": {
+      "post": {
+        "summary": "Simulate confirmation with an idempotency key",
+        "operationId": "householdSimulateCart",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Simulation"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/cart/cancel": {
+      "post": {
+        "summary": "Cancel a pending cart",
+        "operationId": "householdCancelCart",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/analytics": {
+      "get": {
+        "summary": "Read synthetic household spending",
+        "operationId": "householdAnalytics",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analytics"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      }
+    },
+    "/api/household/notifications": {
+      "get": {
+        "summary": "Read expiration and low-stock notices",
+        "operationId": "householdNotifications",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Notification"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      }
+    },
+    "/api/household/forecast": {
+      "get": {
+        "summary": "Read seven-day replenishment estimates",
+        "operationId": "householdForecast",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Forecast"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      }
+    },
+    "/api/household/assistant": {
+      "post": {
+        "summary": "Interpret a demo household intent",
+        "operationId": "householdAssistantReply",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateAssistantReply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivateAssistantRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/assistant/stream": {
+      "post": {
+        "summary": "Return the final assistant reply as an SSE event",
+        "operationId": "householdAssistantEvents",
+        "tags": [
+          "Private household"
+        ],
+        "description": "The named reply event contains an AssistantReply object as JSON.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivateAssistantRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/groups/split": {
+      "post": {
+        "summary": "Calculate weighted shares and settlement payments",
+        "operationId": "householdSplitExpense",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Split"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unmatched budget",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or incorrect session-bound CSRF token"
+          },
+          "429": {
+            "description": "Demo session write rate exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/household/session/export": {
+      "get": {
+        "summary": "Export the current demo session",
+        "operationId": "householdExportDemoSession",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceExport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      }
+    },
+    "/api/household/spending": {
+      "get": {
+        "summary": "List recorded spending",
+        "operationId": "householdSpending",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrivateSpendingRecord"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      },
+      "post": {
+        "summary": "Record a household expense",
+        "operationId": "recordHouseholdSpending",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrivateSpendingRecord"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          },
+          "403": {
+            "description": "The CSRF token or actor role was rejected."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivateSpendingInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/household/assistant/status": {
+      "get": {
+        "summary": "Read assistant capability",
+        "operationId": "householdAssistantStatus",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "modelAvailable",
+                    "provider"
+                  ],
+                  "properties": {
+                    "modelAvailable": {
+                      "type": "boolean"
+                    },
+                    "provider": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "openai",
+                            "ollama"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      }
+    },
+    "/api/household/assistant/history": {
+      "get": {
+        "summary": "Read my opted-in exchanges",
+        "operationId": "householdAssistantHistory",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssistantExchange"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          }
+        ]
+      }
+    },
+    "/api/household/assistant/history/clear": {
+      "post": {
+        "summary": "Delete my opted-in exchanges",
+        "operationId": "clearHouseholdAssistantHistory",
+        "tags": [
+          "Private household"
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "A signed-in account is required."
+          },
+          "409": {
+            "description": "The current household or quote version has changed."
+          },
+          "403": {
+            "description": "The CSRF token or actor role was rejected."
+          }
+        },
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-IntelliCart-Household",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Expected active household. The application also verifies the signed-in member and role."
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "opaque"
+            },
+            "description": "Echo the XSRF-TOKEN cookie issued by the account session endpoint."
+          }
+        ]
+      }
+    },
+    "/api/households/{id}/groups": {
+      "get": {
+        "summary": "List household groups",
+        "operationId": "listHouseholdGroups",
+        "tags": [
+          "Household groups"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HouseholdGroup"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in first."
+          },
+          "404": {
+            "description": "Household or group is unavailable."
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a household group",
+        "operationId": "createHouseholdGroup",
+        "tags": [
+          "Household groups"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdGroup"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in first."
+          },
+          "404": {
+            "description": "Household or group is unavailable."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/households/{id}/groups/{groupId}": {
+      "get": {
+        "summary": "Read group members and current settlement",
+        "operationId": "readHouseholdGroup",
+        "tags": [
+          "Household groups"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdGroup"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in first."
+          },
+          "404": {
+            "description": "Household or group is unavailable."
+          }
+        }
+      }
+    },
+    "/api/households/{id}/groups/{groupId}/rename": {
+      "post": {
+        "summary": "Rename a group",
+        "operationId": "renameHouseholdGroup",
+        "tags": [
+          "Household groups"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdGroup"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in first."
+          },
+          "404": {
+            "description": "Household or group is unavailable."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/households/{id}/groups/{groupId}/settle": {
+      "post": {
+        "summary": "Replace a saved group settlement",
+        "operationId": "settleHouseholdGroup",
+        "tags": [
+          "Household groups"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdGroup"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in first."
+          },
+          "404": {
+            "description": "Household or group is unavailable."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HouseholdGroupSettlementRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/households/{id}/groups/{groupId}/preferences": {
+      "post": {
+        "summary": "Share my meal preferences in a group",
+        "operationId": "saveGroupPreferences",
+        "tags": [
+          "Household groups"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdGroup"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in first."
+          },
+          "404": {
+            "description": "Household or group is unavailable."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferences"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/households/{id}/groups/{groupId}/preferences/remove": {
+      "post": {
+        "summary": "Remove my shared preferences",
+        "operationId": "removeGroupPreferences",
+        "tags": [
+          "Household groups"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdGroup"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in first."
+          },
+          "404": {
+            "description": "Household or group is unavailable."
+          }
+        }
+      }
+    },
+    "/api/account/email-verification/request": {
+      "post": {
+        "summary": "Request verification email",
+        "operationId": "intelliCartRequestVerificationEmail",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accepted"
+                  ],
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Account email"
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/account/email-verification/complete": {
+      "post": {
+        "summary": "Confirm email token",
+        "operationId": "intelliCartConfirmEmailToken",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSession"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Account email"
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/password-recovery/request": {
+      "post": {
+        "summary": "Request password reset email",
+        "operationId": "intelliCartRequestPasswordResetEmail",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accepted"
+                  ],
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Account email"
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/password-recovery/complete": {
+      "post": {
+        "summary": "Consume password reset token",
+        "operationId": "intelliCartConsumePasswordResetToken",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSession"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Account email"
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "password"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "writeOnly": true
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 160,
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/swiggy/checkout/status": {
+      "get": {
+        "summary": "Read rehearsal capability",
+        "operationId": "intelliCartReadRehearsalCapability",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "available",
+                    "mode",
+                    "livePlacementAvailable"
+                  ],
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "rehearsal"
+                      ]
+                    },
+                    "livePlacementAvailable": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checkout rehearsal"
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-IntelliCart-Household",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/integrations/swiggy/checkout/quote": {
+      "post": {
+        "summary": "Prepare rehearsal quote",
+        "operationId": "intelliCartPrepareRehearsalQuote",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutRehearsalQuote"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checkout rehearsal"
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-IntelliCart-Household",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "server",
+                  "scenario"
+                ],
+                "properties": {
+                  "server": {
+                    "type": "string",
+                    "enum": [
+                      "food",
+                      "instamart"
+                    ]
+                  },
+                  "scenario": {
+                    "type": "string",
+                    "enum": [
+                      "SUCCESS",
+                      "PRICE_CHANGED",
+                      "ADDRESS_CHANGED",
+                      "PARTIAL",
+                      "TIMEOUT_RECOVERABLE",
+                      "TIMEOUT_UNKNOWN",
+                      "CASH_UNAVAILABLE"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/swiggy/checkout/confirm": {
+      "post": {
+        "summary": "Submit approved rehearsal quote",
+        "operationId": "intelliCartSubmitApprovedRehearsalQuote",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutRehearsalAttempt"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checkout rehearsal"
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-IntelliCart-Household",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "quoteId",
+                  "version",
+                  "confirmed",
+                  "idempotencyKey"
+                ],
+                "properties": {
+                  "quoteId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "version": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "confirmed": {
+                    "type": "boolean"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/swiggy/checkout/attempts/{id}": {
+      "get": {
+        "summary": "Read rehearsal attempt",
+        "operationId": "intelliCartReadRehearsalAttempt",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutRehearsalAttempt"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checkout rehearsal"
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-IntelliCart-Household",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/integrations/swiggy/checkout/reconcile": {
+      "post": {
+        "summary": "Reconcile unknown rehearsal attempt",
+        "operationId": "intelliCartReconcileUnknownRehearsalAttempt",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutRehearsalAttempt"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checkout rehearsal"
+        ],
+        "security": [
+          {
+            "householdSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-IntelliCart-Household",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "quoteId"
+                ],
+                "properties": {
+                  "quoteId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "DemoSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "INTELLICART_SESSION"
+      },
+      "CsrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-XSRF-TOKEN",
+        "description": "Read the browser cookie XSRF-TOKEN from a demo GET."
+      },
+      "householdSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "INTELLICART_SESSION",
+        "description": "Browser session established by account registration or sign-in."
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "instance": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ]
+      },
+      "PantryRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "G",
+              "ML",
+              "EACH"
+            ]
+          },
+          "expiresOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lowStockThreshold": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "name",
+          "quantity",
+          "unit"
+        ]
+      },
+      "PantryItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "G",
+              "ML",
+              "EACH"
+            ]
+          },
+          "expiresOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lowStockThreshold": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "quantity",
+          "unit",
+          "expiresOn",
+          "lowStockThreshold"
+        ]
+      },
+      "StockAdjustment": {
+        "type": "object",
+        "properties": {
+          "delta": {
+            "type": "integer",
+            "minimum": -20000,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "delta"
+        ]
+      },
+      "Need": {
+        "type": "object",
+        "properties": {
+          "ingredient": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "G",
+              "ML",
+              "EACH"
+            ]
+          },
+          "mandatory": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ingredient",
+          "quantity",
+          "unit",
+          "mandatory"
+        ]
+      },
+      "Meal": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prepMinutes": {
+            "type": "integer"
+          },
+          "vegetarian": {
+            "type": "boolean"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Need"
+            }
+          }
+        },
+        "required": [
+          "day",
+          "name",
+          "prepMinutes",
+          "vegetarian",
+          "ingredients"
+        ]
+      },
+      "MealPlanRequest": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "servings": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "vegetarian": {
+            "type": "boolean"
+          },
+          "excludedAllergens": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "maxItems": 20
+          },
+          "maxPrepMinutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 120
+          },
+          "budgetPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          }
+        },
+        "required": [
+          "days",
+          "servings",
+          "maxPrepMinutes",
+          "budgetPaise"
+        ]
+      },
+      "MealPlan": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer"
+          },
+          "servings": {
+            "type": "integer"
+          },
+          "meals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Meal"
+            }
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Need"
+            }
+          },
+          "estimatedCostPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "budgetPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "withinBudget": {
+            "type": "boolean"
+          },
+          "explanation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "servings",
+          "meals",
+          "needs",
+          "estimatedCostPaise",
+          "budgetPaise",
+          "withinBudget",
+          "explanation"
+        ]
+      },
+      "ProductPack": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ingredient": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "G",
+              "ML",
+              "EACH"
+            ]
+          },
+          "pricePaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "ingredient",
+          "quantity",
+          "unit",
+          "pricePaise",
+          "category"
+        ]
+      },
+      "ProductSelection": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "OptimizeRequest": {
+        "type": "object",
+        "properties": {
+          "budgetPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Need"
+            },
+            "maxItems": 25
+          },
+          "selections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSelection"
+            },
+            "maxItems": 25
+          }
+        },
+        "required": [
+          "budgetPaise"
+        ],
+        "not": {
+          "required": [
+            "needs",
+            "selections"
+          ]
+        }
+      },
+      "CartItem": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "packQuantity": {
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "G",
+              "ML",
+              "EACH"
+            ]
+          },
+          "unitPricePaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "productId",
+          "name",
+          "quantity",
+          "packQuantity",
+          "unit",
+          "unitPricePaise",
+          "totalPaise"
+        ]
+      },
+      "Optimization": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItem"
+            }
+          },
+          "unfulfilled": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Need"
+            }
+          },
+          "totalPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "remainingPaise": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "explanation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "unfulfilled",
+          "totalPaise",
+          "remainingPaise",
+          "explanation"
+        ]
+      },
+      "Cart": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PLANNED",
+              "REVIEW_REQUIRED",
+              "APPROVED",
+              "EXECUTING",
+              "CONFIRMED",
+              "FAILED",
+              "EXPIRED",
+              "CANCELLED",
+              "UNKNOWN_OUTCOME"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItem"
+            }
+          },
+          "subtotalPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "deliveryFeePaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "deliveryLabel": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmationId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "version",
+          "items",
+          "subtotalPaise",
+          "deliveryFeePaise",
+          "totalPaise",
+          "deliveryLabel",
+          "expiresAt",
+          "confirmationId"
+        ]
+      },
+      "Approval": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "accepted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "accepted"
+        ]
+      },
+      "Simulation": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          }
+        },
+        "required": [
+          "version",
+          "idempotencyKey"
+        ]
+      },
+      "Spending": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "spentPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "label",
+          "spentPaise"
+        ]
+      },
+      "Analytics": {
+        "type": "object",
+        "properties": {
+          "weekly": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Spending"
+            }
+          },
+          "spentPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "budgetPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "confirmedCarts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inventoryMovements": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "weekly",
+          "spentPaise",
+          "budgetPaise",
+          "confirmedCarts",
+          "inventoryMovements"
+        ]
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "householdName": {
+            "type": "string"
+          },
+          "memberCount": {
+            "type": "integer"
+          },
+          "budgetPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "spentPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "pantryCount": {
+            "type": "integer"
+          },
+          "expiringCount": {
+            "type": "integer"
+          },
+          "mealsPlanned": {
+            "type": "integer"
+          },
+          "shoppingCount": {
+            "type": "integer"
+          },
+          "pantry": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PantryItem"
+            }
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MealPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cart": {
+            "$ref": "#/components/schemas/Cart"
+          },
+          "analytics": {
+            "$ref": "#/components/schemas/Analytics"
+          }
+        },
+        "required": [
+          "householdName",
+          "memberCount",
+          "budgetPaise",
+          "spentPaise",
+          "pantryCount",
+          "expiringCount",
+          "mealsPlanned",
+          "shoppingCount",
+          "pantry",
+          "plan",
+          "cart",
+          "analytics"
+        ]
+      },
+      "Restaurant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "cuisine": {
+            "type": "string"
+          },
+          "pricePaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "deliveryMinutes": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "cuisine",
+          "pricePaise",
+          "deliveryMinutes",
+          "description"
+        ]
+      },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "warning",
+              "info"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "severity"
+        ]
+      },
+      "Forecast": {
+        "type": "object",
+        "properties": {
+          "ingredient": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "G",
+              "ML",
+              "EACH"
+            ]
+          },
+          "samples": {
+            "type": "integer"
+          },
+          "averagePerDay": {
+            "type": "number"
+          },
+          "daysRemaining": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM"
+            ]
+          }
+        },
+        "required": [
+          "ingredient",
+          "unit",
+          "samples",
+          "averagePerDay",
+          "daysRemaining",
+          "confidence"
+        ]
+      },
+      "AssistantRequest": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "AssistantReply": {
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string"
+          },
+          "reply": {
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MealPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needsClarification": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "intent",
+          "reply",
+          "plan",
+          "needsClarification"
+        ]
+      },
+      "Member": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "paidPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          }
+        },
+        "required": [
+          "name",
+          "weight",
+          "paidPaise"
+        ]
+      },
+      "SplitRequest": {
+        "type": "object",
+        "properties": {
+          "totalPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            },
+            "minItems": 2,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "totalPaise",
+          "members"
+        ]
+      },
+      "Share": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "owedPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          },
+          "paidPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "name",
+          "owedPaise",
+          "paidPaise"
+        ]
+      },
+      "Settlement": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "amountPaise": {
+            "format": "int64",
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "amountPaise"
+        ]
+      },
+      "Split": {
+        "type": "object",
+        "properties": {
+          "shares": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Share"
+            }
+          },
+          "settlements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Settlement"
+            }
+          }
+        },
+        "required": [
+          "shares",
+          "settlements"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "UP",
+              "DOWN"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "Movement": {
+        "type": "object",
+        "properties": {
+          "ingredient": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "G",
+              "ML",
+              "EACH"
+            ]
+          },
+          "delta": {
+            "type": "integer"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "ingredient",
+          "unit",
+          "delta",
+          "date"
+        ]
+      },
+      "CartEvent": {
+        "type": "object",
+        "properties": {
+          "cartId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PLANNED",
+              "REVIEW_REQUIRED",
+              "APPROVED",
+              "EXECUTING",
+              "CONFIRMED",
+              "FAILED",
+              "EXPIRED",
+              "CANCELLED",
+              "UNKNOWN_OUTCOME"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "cartId",
+          "version",
+          "state",
+          "occurredAt"
+        ]
+      },
+      "Export": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo"
+          },
+          "dashboard": {
+            "$ref": "#/components/schemas/Dashboard"
+          },
+          "movements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Movement"
+            }
+          },
+          "cartEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartEvent"
+            }
+          },
+          "confirmedCarts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cart"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "dashboard",
+          "movements",
+          "cartEvents",
+          "confirmedCarts"
+        ]
+      },
+      "AccountUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "emailVerified"
+        ]
+      },
+      "HouseholdSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "MANAGER",
+              "MEMBER"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ]
+      },
+      "AccountSession": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "households": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HouseholdSummary"
+            }
+          },
+          "activeHouseholdId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emailVerificationRequired": {
+            "type": "boolean"
+          },
+          "emailDeliveryEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "user",
+          "households",
+          "activeHouseholdId",
+          "emailVerificationRequired",
+          "emailDeliveryEnabled"
+        ]
+      },
+      "Preferences": {
+        "type": "object",
+        "properties": {
+          "vegetarian": {
+            "type": "boolean"
+          },
+          "excludedAllergens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxPrepMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "vegetarian",
+          "excludedAllergens",
+          "maxPrepMinutes"
+        ]
+      },
+      "PrivateSpendingInput": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "amountPaise": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "spentOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "label",
+          "amountPaise",
+          "spentOn"
+        ]
+      },
+      "PrivateSpendingRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "amountPaise": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "spentOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "amountPaise",
+          "spentOn"
+        ]
+      },
+      "PrivateAssistantRequest": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "useModel": {
+            "type": "boolean"
+          },
+          "saveHistory": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "PrivateAssistantReply": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AssistantReply"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "rules",
+                  "model"
+                ]
+              },
+              "planInput": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MealPlanRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "mode",
+              "planInput"
+            ]
+          }
+        ]
+      },
+      "AssistantExchange": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reply": {
+            "$ref": "#/components/schemas/PrivateAssistantReply"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "message",
+          "reply",
+          "createdAt"
+        ]
+      },
+      "WorkspaceExport": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "const": "private-household"
+          },
+          "dashboard": {
+            "$ref": "#/components/schemas/Dashboard"
+          },
+          "spending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivateSpendingRecord"
+            }
+          },
+          "spendingLimit": {
+            "type": "integer"
+          },
+          "privateAssistantHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantExchange"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "dashboard",
+          "spending",
+          "spendingLimit",
+          "privateAssistantHistory"
+        ]
+      },
+      "AccountExport": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/AccountUser"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
+          },
+          "households": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HouseholdSummary"
+            }
+          }
+        },
+        "required": [
+          "user",
+          "preferences",
+          "households"
+        ]
+      },
+      "HouseholdMember": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "MANAGER",
+              "MEMBER"
+            ]
+          }
+        },
+        "required": [
+          "userId",
+          "displayName",
+          "role"
+        ]
+      },
+      "HouseholdGroupSettlementRequest": {
+        "type": "object",
+        "properties": {
+          "totalPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "weight": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "paidPaise": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                }
+              },
+              "required": [
+                "userId",
+                "weight",
+                "paidPaise"
+              ]
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "amountPaise": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "members": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "userId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "weight": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      }
+                    },
+                    "required": [
+                      "userId",
+                      "weight"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "amountPaise",
+                "members"
+              ]
+            }
+          },
+          "subtotalPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "taxPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "deliveryPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "discountPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          }
+        },
+        "required": [
+          "totalPaise",
+          "members"
+        ]
+      },
+      "HouseholdGroupSettlement": {
+        "type": "object",
+        "properties": {
+          "totalPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "subtotalPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "taxPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "deliveryPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "discountPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "shares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "owedPaise": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "paidPaise": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "itemPaise": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "taxPaise": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "deliveryPaise": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "discountPaise": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "owedPaise",
+                "paidPaise",
+                "itemPaise",
+                "taxPaise",
+                "deliveryPaise",
+                "discountPaise"
+              ]
+            }
+          },
+          "settlements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "payerId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "payeeId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "amountPaise": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                }
+              },
+              "required": [
+                "payerId",
+                "payeeId",
+                "from",
+                "to",
+                "amountPaise"
+              ]
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "amountPaise": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "members": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "userId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "weight": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "owedPaise": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000000
+                      }
+                    },
+                    "required": [
+                      "userId",
+                      "name",
+                      "weight",
+                      "owedPaise"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "amountPaise",
+                "members"
+              ]
+            }
+          }
+        },
+        "required": [
+          "totalPaise",
+          "subtotalPaise",
+          "taxPaise",
+          "deliveryPaise",
+          "discountPaise",
+          "shares",
+          "settlements",
+          "items"
+        ]
+      },
+      "HouseholdGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "displayName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "displayName"
+              ]
+            }
+          },
+          "latestSettlement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HouseholdGroupSettlement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mealPreferences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "vegetarian": {
+                  "type": "boolean"
+                },
+                "excludedAllergens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "maxPrepMinutes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "userId",
+                "displayName",
+                "vegetarian",
+                "excludedAllergens",
+                "maxPrepMinutes"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "createdAt",
+          "members",
+          "latestSettlement",
+          "mealPreferences"
+        ]
+      },
+      "CheckoutRehearsalQuote": {
+        "type": "object",
+        "required": [
+          "quoteId",
+          "version",
+          "server",
+          "scenario",
+          "expiresAt",
+          "merchant",
+          "address",
+          "paymentMethod",
+          "items",
+          "fees",
+          "totalPaise"
+        ],
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "server": {
+            "type": "string",
+            "enum": [
+              "food",
+              "instamart"
+            ]
+          },
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "PRICE_CHANGED",
+              "ADDRESS_CHANGED",
+              "PARTIAL",
+              "TIMEOUT_RECOVERABLE",
+              "TIMEOUT_UNKNOWN",
+              "CASH_UNAVAILABLE"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "merchant": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "CASH"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "quantity",
+                "variant",
+                "store",
+                "linePaise"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "variant": {
+                  "type": "string"
+                },
+                "store": {
+                  "type": "string"
+                },
+                "linePaise": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "fees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "amountPaise"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "amountPaise": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "totalPaise": {
+            "type": "integer"
+          }
+        }
+      },
+      "CheckoutRehearsalAttempt": {
+        "type": "object",
+        "required": [
+          "quoteId",
+          "state",
+          "detail",
+          "orders",
+          "canReconcile",
+          "simulated"
+        ],
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED",
+              "PARTIAL",
+              "UNKNOWN",
+              "REVIEW_REQUIRED",
+              "FAILED",
+              "SUBMITTING",
+              "OPEN"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "reference",
+                "store",
+                "state"
+              ],
+              "properties": {
+                "reference": {
+                  "type": "string"
+                },
+                "store": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "CONFIRMED",
+                    "FAILED",
+                    "UNKNOWN"
+                  ]
+                }
+              }
+            }
+          },
+          "canReconcile": {
+            "type": "boolean"
+          },
+          "simulated": {
+            "const": true
+          }
+        }
+      }
+    }
+  }
+}

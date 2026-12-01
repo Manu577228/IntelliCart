@@ -1,0 +1,73 @@
+name: intellicart
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-intellicart}
+      POSTGRES_USER: ${POSTGRES_USER:-intellicart}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-only}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    environment:
+      MP_MAX_MESSAGES: "200"
+    ports:
+      - "127.0.0.1:${INTELLICART_MAIL_PORT:-8025}:8025"
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/api.Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      JDBC_DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-intellicart}
+      JDBC_DATABASE_USER: ${POSTGRES_USER:-intellicart}
+      JDBC_DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-only}
+      INTELLICART_MCP_ENABLED: "false"
+      INTELLICART_OPENAI_MODEL: ${INTELLICART_OPENAI_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SESSION_SECURE: "false"
+      INTELLICART_EMAIL_ENABLED: "true"
+      INTELLICART_REQUIRE_VERIFIED_EMAIL: "true"
+      INTELLICART_SMTP_HOST: mailpit
+      INTELLICART_SMTP_PORT: "1025"
+      INTELLICART_SMTP_FROM: no-reply@intellicart.test
+      INTELLICART_EMAIL_PUBLIC_ORIGIN: http://localhost:${INTELLICART_PORT:-5173}
+      INTELLICART_ASSISTANT_PROVIDER: ${INTELLICART_ASSISTANT_PROVIDER:-openai}
+      INTELLICART_OLLAMA_URL: ${INTELLICART_OLLAMA_URL:-}
+      INTELLICART_OLLAMA_MODEL: ${INTELLICART_OLLAMA_MODEL:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/web.Dockerfile
+    ports:
+      - "127.0.0.1:${INTELLICART_PORT:-5173}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  data:

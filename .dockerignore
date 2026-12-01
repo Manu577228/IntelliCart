@@ -1,0 +1,12 @@
+.git
+**/.DS_Store
+**/node_modules
+**/dist
+**/target
+**/coverage
+**/test-results
+.env
+.env.*
+docs
+e2e
+benchmarks
