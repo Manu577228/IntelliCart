@@ -44,6 +44,7 @@ final class SwiggyController {
 
     private final boolean enabled;
     private final URI localOrigin;
+    private final boolean hosted;
     private final AccountSessionGuard accountGuard;
     private final SwiggyOAuth oauth;
     private final SwiggyGateway gateway;
@@ -63,7 +64,11 @@ final class SwiggyController {
     private SwiggyController(ObjectMapper mapper, boolean enabled, String origin, AccountSessionGuard accountGuard) {
         this.enabled = enabled;
         this.accountGuard = accountGuard;
-        this.localOrigin = enabled ? localOrigin(origin) : DEFAULT_ORIGIN;
+        this.localOrigin = enabled ? configuredOrigin(origin) : DEFAULT_ORIGIN;
+        this.hosted = "https".equals(localOrigin.getScheme());
+        if (enabled && hosted && accountGuard == null) {
+            throw new IllegalStateException("Hosted Swiggy requires persistent verified accounts");
+        }
         SwiggyHttp http = new SwiggyHttp(mapper);
         this.oauth = new SwiggyOAuth(http, localOrigin.resolve(CALLBACK_PATH));
         this.gateway = new SwiggyGateway(http, oauth);
@@ -276,7 +281,7 @@ final class SwiggyController {
     private void requirePostAccess(HttpServletRequest request) {
         requireAvailable(request);
         if (!localOrigin.toString().equals(request.getHeader(HttpHeaders.ORIGIN))) {
-            throw new SwiggyFailure(HttpStatus.FORBIDDEN, "swiggy_origin", "Open IntelliCart from its configured local origin.");
+            throw new SwiggyFailure(HttpStatus.FORBIDDEN, "swiggy_origin", "Open IntelliCart from its configured origin.");
         }
     }
 
@@ -287,12 +292,13 @@ final class SwiggyController {
     }
 
     private boolean available(HttpServletRequest request) {
-        if (!enabled || !LOOPBACK_ADDRESSES.contains(request.getRemoteAddr())
-                || !LOOPBACK_HOSTS.contains(request.getServerName())) {
+        if (!enabled || (!hosted && (!LOOPBACK_ADDRESSES.contains(request.getRemoteAddr())
+                || !LOOPBACK_HOSTS.contains(request.getServerName())))) {
             return false;
         }
         HttpSession session = request.getSession(false);
-        if (accountGuard == null || accountGuard.permitsOptionalProvider(session)) {
+        if (hosted ? accountGuard.permitsHostedProvider(session)
+                : accountGuard == null || accountGuard.permitsOptionalProvider(session)) {
             return true;
         }
         SwiggyGateway.Connection blocked = currentConnection(request);
@@ -341,6 +347,16 @@ final class SwiggyController {
             }
         }
         throw SwiggyFailure.invalid("Choose a date in YYYY-MM-DD format.");
+    }
+
+    private static URI configuredOrigin(String value) {
+        URI uri = URI.create(value);
+        if ("https".equals(uri.getScheme()) && "intellicart-rho.vercel.app".equals(uri.getHost())
+                && uri.getPort() == -1 && uri.getRawUserInfo() == null && uri.getRawQuery() == null
+                && uri.getRawFragment() == null && uri.getPath().isEmpty()) {
+            return uri;
+        }
+        return localOrigin(value);
     }
 
     private static URI localOrigin(String value) {
