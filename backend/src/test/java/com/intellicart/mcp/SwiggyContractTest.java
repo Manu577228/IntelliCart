@@ -275,6 +275,20 @@ class SwiggyContractTest {
     }
 
     @Test
+    void hostedOriginRequiresPersistentAccountsAndRejectsOtherOrigins() {
+        assertThatThrownBy(() -> new SwiggyController(MAPPER, true, "https://intellicart-rho.vercel.app"))
+                .isInstanceOf(IllegalStateException.class);
+        for (String origin : List.of("https://outside.example", "https://intellicart-rho.vercel.app/",
+                "https://intellicart-rho.vercel.app:443", "https://intellicart-rho.vercel.app?x=1",
+                "https://user@intellicart-rho.vercel.app")) {
+            assertThatThrownBy(() -> new SwiggyController(MAPPER, true, origin))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+        var disabled = new SwiggyController(MAPPER, false, "https://intellicart-rho.vercel.app");
+        assertThat(disabled.status(new MockHttpServletRequest()).enabled()).isFalse();
+    }
+
+    @Test
     void householdCallbackReturnsToAnInternalRouteOnlyWhenOAuthStateMatches() {
         var request = new MockHttpServletRequest();
         request.setServerName("localhost");
