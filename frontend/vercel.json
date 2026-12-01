@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://REPLACE_WITH_RENDER_HOST.onrender.com/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://REPLACE_WITH_RENDER_HOST.onrender.com/actuator/health"
+    },
+    {
+      "source": "/openapi.json",
+      "destination": "https://REPLACE_WITH_RENDER_HOST.onrender.com/openapi.json"
+    },
+    {
+      "source": "/((?!api/|health$|openapi\\.json$|assets/|images/|fonts/|sw\\.js$|manifest\\.webmanifest$|icon\\.svg$).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
