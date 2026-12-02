@@ -1,9 +1,11 @@
 > [!CAUTION]
 > ![CAUTION](https://img.shields.io/badge/CAUTION-D32F2F?style=for-the-badge) ![NOTE — BACKEND COLD START](https://img.shields.io/badge/NOTE%20%E2%80%94%20BACKEND%20COLD%20START-FFD600?style=for-the-badge&labelColor=FFD600&color=FFD600)
 >
-> **IntelliCart's backend is hosted on Render's free tier.** After a period of inactivity, the backend may take **30 seconds to 1 minute or longer** to wake up on the first request (cold start).
+> **IntelliCart uses Render's free tier for the backend and Neon's free tier for PostgreSQL in the persistent environment.** After inactivity, Render may spin down the backend and Neon may suspend its database compute.
 >
-> Please allow extra time for the live demo to load. Subsequent requests should respond faster once the backend is awake. This is a hosting limitation, not necessarily an application error.
+> The first request may take **30 seconds to 1 minute or longer** while the backend wakes up. Database-backed features may experience additional latency while Neon resumes.
+>
+> Please allow extra time for the application to load. Subsequent requests should respond faster once the services are awake. These initial delays are hosting limitations, not necessarily application errors.
 
 ![IntelliCart banner](docs/evidence/project-banner.svg)
 
