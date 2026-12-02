@@ -667,3 +667,7 @@ Read [AGENTS.md](AGENTS.md) before modifying code. Preserve integer-paise contra
 IntelliCart is released under the [MIT License](LICENSE). Provider brands and official graphics remain subject to their respective terms. Inter and Manrope are bundled with their [font licenses](frontend/public/fonts/). Built-in generated photographs and prompts are documented in [image assets](docs/evidence/IMAGE_ASSETS.md). [HydroGrid](https://github.com/Manu577228/HydroGrid) informed the architecture, review and evidence structure.
 
 **IntelliCart — Plan smarter. Shop better. Live effortlessly.**
+
+---
+
+[Explore my other engineering projects and algorithm repositories](https://github.com/Manu577228?tab=repositories)
