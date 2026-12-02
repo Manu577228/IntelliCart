@@ -25,6 +25,8 @@ An independent household commerce platform created by [Manu Bharadwaj](https://g
 
 ### Latest product demonstration
 
+https://github.com/user-attachments/assets/ab45c86b-ebed-4728-9c52-54f6026aed8e
+
 [▶ Watch the IntelliCart product demo (Google Drive)](https://drive.google.com/file/d/1V6xIGoL_klD2oZr4cZCIxQXRrD5BSTob/view?usp=drivesdk)
 
 A short narrated walkthrough with subtitles covering pantry intelligence, meal planning, grocery pack optimization, cart review and simulated checkout. Hosted Swiggy authorization and production integration remain pending.
