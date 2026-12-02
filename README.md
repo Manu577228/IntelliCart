@@ -1,3 +1,10 @@
+> [!CAUTION]
+> ![CAUTION](https://img.shields.io/badge/CAUTION-D32F2F?style=for-the-badge) ![NOTE — BACKEND COLD START](https://img.shields.io/badge/NOTE%20%E2%80%94%20BACKEND%20COLD%20START-FFD600?style=for-the-badge&labelColor=FFD600&color=FFD600)
+>
+> **IntelliCart's backend is hosted on Render's free tier.** After a period of inactivity, the backend may take **30 seconds to 1 minute or longer** to wake up on the first request (cold start).
+>
+> Please allow extra time for the live demo to load. Subsequent requests should respond faster once the backend is awake. This is a hosting limitation, not necessarily an application error.
+
 ![IntelliCart banner](docs/evidence/project-banner.svg)
 
 # IntelliCart — Intelligent Household Commerce
@@ -9,14 +16,6 @@
 An independent household commerce platform created by [Manu Bharadwaj](https://github.com/Manu577228), combining pantry intelligence, meal planning, shopping optimization, household collaboration, expense management and consent-driven commerce discovery.
 
 [Live public demo](https://intellicart-rho.vercel.app) · [Source code](https://github.com/Manu577228/IntelliCart) · [Architecture](docs/architecture/SYSTEM.md) · [Algorithm reference](docs/algorithms/ALGORITHMS.md) · [Security model](docs/security/THREAT_MODEL.md)
-
-> [!IMPORTANT]
-> 🟠 **Heads up — Live demo startup time**
->
-> 🚀 IntelliCart's backend is hosted on **Render's free tier**, which may go to sleep during inactivity. On your **first visit**, the backend can take **30–60 seconds or longer** to wake up (a *cold start*).
->
-> 🟢 **Please allow the demo a little extra time to load.** Once the backend is awake, subsequent requests should respond faster. This initial delay is a hosting limitation, not necessarily an application error.
-
 
 > **Integration status — 2 December 2026:** The developer reports that the Swiggy Builders Club application has been submitted. Hosted Swiggy authorization and production integration remain pending. The public deployment is a synthetic demo. Persistent account functionality and email configuration have been exercised separately in staging; successful end-to-end email delivery has not been independently established. IntelliCart is an independent project, not an official Swiggy product or endorsement.
 
