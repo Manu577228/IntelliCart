@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": { "test": "playwright test" },
   "devDependencies": {
-    "@axe-core/playwright": "4.10.2",
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1"
   }
 }
